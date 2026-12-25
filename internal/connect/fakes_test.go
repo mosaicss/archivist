@@ -36,6 +36,7 @@ var (
 	binErr     error
 	fakeClaude string
 	fakeCodex  string
+	pipeHolder string
 	archivist  string
 )
 
@@ -63,10 +64,12 @@ func testBinaries(t *testing.T) (claudeBin, archivistBin string) {
 		}
 		fakeClaude = filepath.Join(binDir, "claude"+exe)
 		fakeCodex = filepath.Join(binDir, "codex"+exe)
+		pipeHolder = filepath.Join(binDir, "pipeholder"+exe)
 		archivist = filepath.Join(binDir, "archivist"+exe)
 		for _, b := range []struct{ out, pkg string }{
 			{fakeClaude, "./testdata/fakeclaude"},
 			{fakeCodex, "./testdata/fakecodex"},
+			{pipeHolder, "./testdata/pipeholder"},
 			{archivist, "../../cmd/archivist"},
 		} {
 			cmd := exec.Command("go", "build", "-o", b.out, b.pkg)
@@ -89,6 +92,14 @@ func testBinaries(t *testing.T) (claudeBin, archivistBin string) {
 		t.Fatal(binErr)
 	}
 	return fakeClaude, archivist
+}
+
+// testPipeHolder builds the shared binaries and returns the fake agent that
+// leaves a helper holding its output.
+func testPipeHolder(t *testing.T) string {
+	t.Helper()
+	testBinaries(t)
+	return pipeHolder
 }
 
 // testCodexBinary builds the shared binaries and returns the fake Codex.

@@ -909,16 +909,25 @@ func TestCodexReapsDetachedAndOrphanedProcesses(t *testing.T) {
 	sid := h.startCodexSession("grandchild")
 	h.waitFinishes(sid, 1)
 	grandchild := readPID(t, filepath.Join(h.home, ".fakecodex", "grandchild.pid"))
-	h.message(sid, "orphan")
-	h.waitFinishes(sid, 2)
-	orphan := readPID(t, filepath.Join(h.home, ".fakecodex", "orphan.pid"))
-	if gone(grandchild) || gone(orphan) {
-		t.Fatal("test processes did not start")
+	if gone(grandchild) {
+		t.Fatal("the grandchild did not start")
+	}
+	// macOS has no setsid program and no child subreaper: a process that
+	// left the group and lost its parent before a snapshot is out of reach
+	// there (Proc.helpers, known limit).
+	orphan := 0
+	if runtime.GOOS != "darwin" {
+		h.message(sid, "orphan")
+		h.waitFinishes(sid, 2)
+		orphan = readPID(t, filepath.Join(h.home, ".fakecodex", "orphan.pid"))
+		if gone(orphan) {
+			t.Fatal("the orphan did not start")
+		}
 	}
 	h.command(sid, "stop_session")
 	h.relay.waitStatus(t, sid, "completed", 1)
 	waitFor(t, 15*time.Second, "setsid grandchild killed", func() bool { return gone(grandchild) })
-	waitFor(t, 15*time.Second, "orphan killed", func() bool { return gone(orphan) })
+	waitFor(t, 15*time.Second, "orphan killed", func() bool { return orphan == 0 || gone(orphan) })
 
 	// Crash mid-turn: the exit path cleans up, the session stays resumable.
 	sid2 := h.startCodexSession("grandchild")

@@ -10,6 +10,9 @@ import (
 // helperMode runs a helper process role (Windows only).
 func helperMode() bool { return false }
 
+// plainSleeper is `sleep 300` in this process's group.
+func plainSleeper() *exec.Cmd { return exec.Command("sleep", "300") }
+
 // detachedSleeper is `sleep 300` in its own session (setsid).
 func detachedSleeper() *exec.Cmd {
 	c := exec.Command("sleep", "300")

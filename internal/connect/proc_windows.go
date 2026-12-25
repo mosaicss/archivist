@@ -39,6 +39,10 @@ func setProcessGroup(cmd *exec.Cmd) error {
 // a failure kills the child. A var so tests can make it fail.
 var containProc = winjob.Contain
 
+// treeNeedsLeader is false: the job names the tree until it is closed,
+// whether or not the child was reaped.
+const treeNeedsLeader = false
+
 // procTree is the child's job.
 type procTree struct{ job *winjob.Job }
 
@@ -110,5 +114,8 @@ type procID struct{}
 func killPID(procID) {}
 
 func descendants(int) []procID { return nil }
+
+// helpers: the job holds every helper, so none is listed.
+func (p *Proc) helpers() []procID { return nil }
 
 func liveIDs() map[procID]bool { return nil }

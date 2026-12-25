@@ -1,42 +1,42 @@
 {
   "schemaVersion": "mosaic-agent-guidance/1",
   "repository": "https://forge.hive.mosaic-finance.com/tunc/mosaic.git",
-  "sourceCommit": "75c14ff712be41cfa636052caf4f16b031a59b3b",
+  "sourceCommit": "37cfcccbc7ce3ca596f0abc89f44c3e67dc4b138",
   "snapshotPath": "reference/schemas/agent-guidance/1",
   "vendoredPath": "internal/guidance/vendor/1",
-  "capturedAt": "2026-10-21",
+  "capturedAt": "2026-12-24",
   "files": [
     {
       "path": "agent-ui.full.md",
-      "sha256": "9288cac576c50089712132174737f80587b7da72b7b057fc1f38f1e8939d299f"
+      "sha256": "cce34dfdb781a691177888757628fd860f5c700a9d0f96bcce37b6dcb3ed6e6d"
     },
     {
       "path": "agent-ui.compact.md",
-      "sha256": "ec25f7d6de0ee7f206041d97857a575108c40483c7bf78707826ffd5124fda1a"
+      "sha256": "e60491778fb352af1075df9a459b68fe1b15e0ca5c2632648270f3ba25a9577f"
     },
     {
       "path": "mosaic-ui.full.md",
-      "sha256": "0b0a0a1c58bcd15c0ba25dbd60be074c1f5f7d3df39fd2af7979be0f47c1fc58"
+      "sha256": "5b1f4772e1da122becdfc0a6fceb2978fa43c6a9000f5f3877c47c786a46d619"
     },
     {
       "path": "mosaic-ui.compact.md",
-      "sha256": "e11039b50b7ada545f747e22276f1005579051f8f3a7c92e0b4dccf967b7ce8a"
+      "sha256": "01160ddd9083d9842e691f6c0d7110024e3776d47dcde4e8f64e8f6a3d5eeeb5"
     },
     {
       "path": "agent-ui.full.web.md",
-      "sha256": "d4a812eb1d1642718badab972529769ce02810343852062e534c75d9ef12dafd"
+      "sha256": "f947024689d3e3ce8f8a20b493e6f7410859240a64ec7c3e92516fe025841e57"
     },
     {
       "path": "agent-ui.compact.web.md",
-      "sha256": "7e417ed538520a3935d2d499e11e410338d5c4e2b3587c5334208eaa81c6e237"
+      "sha256": "89f7e93ed6cfe0dcd6daa870f40f0dc16ff7db0565e23563a614e84ea3c99a17"
     },
     {
       "path": "mosaic-ui.full.web.md",
-      "sha256": "334850d12b73ca64f9dacd27277e0e5874c96f5024b4108847e1c3a1e24aa1b0"
+      "sha256": "fe2089008f1ae954773def4d7b0b898ee8b71a301458b09b280b4949948ab5bf"
     },
     {
       "path": "mosaic-ui.compact.web.md",
-      "sha256": "5f27b31856c0e8a6d5a1a6b04bc7a0cd78d0af9c55ad253651f02546565107a8"
+      "sha256": "a3dcb6097ff9e3681624412e5151a6ec2ba6251e5ecc3d5934020a04dd9e1704"
     }
   ]
 }

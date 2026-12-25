@@ -288,16 +288,18 @@ func (s *session) codexGone() <-chan struct{} {
 	return s.cx.rpc.conn.DisconnectNotify()
 }
 
-// snapshot records the harness's descendants and reaps adopted zombies
-// (periodic: Codex sessions, and Claude sessions while the daemon is the
-// child subreaper).
+// snapshot records the harness's descendants (periodic, every session: the
+// only record of a helper that leaves the harness's group) and, while the
+// daemon is the child subreaper, reaps adopted zombies.
 func (s *session) snapshot() {
 	s.snapTimer = nil
 	if s.proc == nil {
 		return
 	}
 	s.proc.Snapshot()
-	reapZombies()
+	if s.d.reaping {
+		reapZombies()
+	}
 	s.snapTimer = time.NewTimer(codexSnapshotEvery)
 }
 
@@ -446,10 +448,7 @@ func (s *session) spawn(ctx context.Context, resumeID string) (err error) {
 	s.running, s.turnActive, s.resumedID = false, false, resumeID
 	s.tr.reset()
 	s.art.reset()
-	if s.d.reaping {
-		// The daemon adopts orphans (Codex configured): reap Claude's too.
-		s.snapTimer = time.NewTimer(codexSnapshotEvery)
-	}
+	s.snapTimer = time.NewTimer(codexSnapshotEvery)
 	return nil
 }
 

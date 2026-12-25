@@ -27,6 +27,11 @@ func signalGroup(pgid int, sig syscall.Signal) {
 	_ = syscall.Kill(-pgid, sig)
 }
 
+// treeNeedsLeader: a process group is named by its leader's number, which
+// the kernel may give away once the leader is reaped, so the group is
+// tested and signalled only before that.
+const treeNeedsLeader = true
+
 // procTree is the process group itself on Unix: the child leads its own
 // group (Setpgid), so the group id is its pid.
 type procTree struct{}
@@ -127,6 +132,94 @@ func descendants(root int) []procID {
 				queue = append(queue, c.pid)
 			}
 		}
+	}
+	return res
+}
+
+// psEntry is one row of a full process table snapshot.
+type psEntry struct {
+	pid, ppid, pgid int
+	stat            string
+	id              procID
+}
+
+// psTable snapshots every process with its parent, group, state and start
+// time (the procID identity used against pid reuse). Errors yield nil.
+func psTable() []psEntry {
+	out, err := exec.Command("ps", "-A", "-o", "pid=,ppid=,pgid=,stat=,lstart=").Output()
+	if err != nil {
+		return nil
+	}
+	var res []psEntry
+	for _, line := range bytes.Split(out, []byte("\n")) {
+		f := strings.Fields(string(line))
+		if len(f) < 5 {
+			continue
+		}
+		pid, err1 := strconv.Atoi(f[0])
+		ppid, err2 := strconv.Atoi(f[1])
+		pgid, err3 := strconv.Atoi(f[2])
+		if err1 != nil || err2 != nil || err3 != nil {
+			continue
+		}
+		res = append(res, psEntry{pid: pid, ppid: ppid, pgid: pgid, stat: f[3],
+			id: procID{pid: pid, start: strings.Join(f[4:], " ")}})
+	}
+	return res
+}
+
+// helpers finds, in one process table, what the session still has running:
+// the members of the child's group (only while the child is unreaped),
+// tracked processes that still are who they were, and every descendant of
+// those. Tracked processes that are gone are forgotten.
+//
+// Known limit: a helper that left the group between two snapshots and lost
+// its parent carries nothing that ties it to the session. It cannot be told
+// from a stranger, so it is left alone.
+func (p *Proc) helpers() []procID {
+	p.reapMu.Lock()
+	table, reaped := psTable(), p.reaped
+	p.reapMu.Unlock()
+	if table == nil {
+		return p.trackedIDs()
+	}
+	leader := p.PID()
+	children := map[int][]psEntry{}
+	live := map[procID]bool{}
+	for _, e := range table {
+		children[e.ppid] = append(children[e.ppid], e)
+		live[e.id] = true
+	}
+	p.trackMu.Lock()
+	defer p.trackMu.Unlock()
+	for id := range p.tracked {
+		if !live[id] {
+			delete(p.tracked, id)
+		}
+	}
+	var res []procID
+	seen := map[int]bool{}
+	var add func(e psEntry)
+	add = func(e psEntry) {
+		if seen[e.pid] {
+			return
+		}
+		seen[e.pid] = true
+		res = append(res, e.id)
+		for _, c := range children[e.pid] {
+			add(c)
+		}
+	}
+	for _, e := range table {
+		if !reaped && e.pid == leader {
+			continue // the child itself, which cmd.Wait reaps
+		}
+		if p.tracked[e.id] || !reaped && e.pgid == leader {
+			add(e)
+		}
+	}
+	for _, id := range res {
+		p.tracked[id] = true
 	}
 	return res
 }
