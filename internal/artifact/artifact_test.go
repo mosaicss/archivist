@@ -148,3 +148,61 @@ func TestLoadResolvesRootSymlinks(t *testing.T) {
 		}
 	}
 }
+
+// The daemon passes the root resolved; an agent may name a file through a
+// link above it (a home folder behind a link). Links beneath the root stay
+// refused on that way too.
+func TestLoadPathThroughLinkAboveRoot(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("symlink cases need unix")
+	}
+	base, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := filepath.Join(base, "home", "work")
+	write(t, filepath.Join(root, "sub", "a.md"), []byte("# a"))
+	write(t, filepath.Join(base, "home", "other", "b.md"), []byte("# b"))
+	link := filepath.Join(base, "link")
+	for name, target := range map[string]string{
+		link:                             filepath.Join(base, "home"),
+		filepath.Join(root, "file.md"):   filepath.Join(root, "sub", "a.md"),
+		filepath.Join(root, "loop"):      root,
+		filepath.Join(root, "elsewhere"): filepath.Join(base, "home", "other"),
+	} {
+		if err := os.Symlink(target, name); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := Load(root, filepath.Join(link, "work", "sub", "a.md")); err != nil {
+		t.Errorf("a file named through a link above the root: %v", err)
+	}
+	for p, want := range map[string]string{
+		"work/file.md":        "symbolic link",
+		"work/loop/sub/a.md":  "symbolic link",
+		"work/elsewhere/b.md": "symbolic link",
+		"other/b.md":          "outside",
+		"work":                "outside",
+	} {
+		if _, err := Load(root, filepath.Join(link, filepath.FromSlash(p))); err == nil || !strings.Contains(err.Error(), want) {
+			t.Errorf("Load(root, link/%s): %v, want %q", p, err, want)
+		}
+	}
+}
+
+// A path on another volume is refused without looking at it: on Windows a
+// look at a network path contacts its host. (Elsewhere such a path is
+// relative, and refused or absent.)
+func TestLoadNeverLooksAtAnotherVolume(t *testing.T) {
+	var looked []string
+	stat = func(p string) (os.FileInfo, error) { looked = append(looked, p); return os.Stat(p) }
+	t.Cleanup(func() { stat = os.Stat })
+	for _, p := range []string{`\\host.invalid\share\a.md`, `\\?\UNC\host.invalid\share\a.md`, `Q:\a.md`} {
+		if _, err := Load(t.TempDir(), p); err == nil {
+			t.Errorf("Load(%s) accepted", p)
+		}
+	}
+	if len(looked) != 0 {
+		t.Errorf("looked at %v", looked)
+	}
+}

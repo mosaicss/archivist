@@ -169,6 +169,30 @@ jobs:
             echo "Marketing page not in this repo — drift check skipped (advisory, see Story 36.10)"
           fi
 
+  # macOS notices a harness's exit in its own way (kqueue) and has no child
+  # subreaper, so the shared suites, the session end tests included, run
+  # there too.
+  macos:
+    name: macOS test
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: go vet
+        run: go vet ./...
+
+      - name: go test
+        run: go test ./...
+
   # Story 78.34: Windows daemon. The shared session suites, the job object,
   # hard link, env, resolver and service tests run on Windows; the
   # installer replays against a fake release with a stub schtasks; and the

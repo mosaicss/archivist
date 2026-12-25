@@ -3,10 +3,7 @@
 package connect
 
 import (
-	"bytes"
 	"os"
-	"os/exec"
-	"strconv"
 	"strings"
 	"syscall"
 	"time"
@@ -20,38 +17,6 @@ import (
 // stop sweep can still find, kill and reap it.
 func enableSubreaper() error {
 	return unix.Prctl(unix.PR_SET_CHILD_SUBREAPER, 1, 0, 0, 0)
-}
-
-// psEntry is one row of a full process table snapshot.
-type psEntry struct {
-	pid, ppid, pgid int
-	stat            string
-	id              procID
-}
-
-// psTable snapshots every process with its parent, group, state and start
-// time (the procID identity used against pid reuse). Errors yield nil.
-func psTable() []psEntry {
-	out, err := exec.Command("ps", "-A", "-o", "pid=,ppid=,pgid=,stat=,lstart=").Output()
-	if err != nil {
-		return nil
-	}
-	var res []psEntry
-	for _, line := range bytes.Split(out, []byte("\n")) {
-		f := strings.Fields(string(line))
-		if len(f) < 5 {
-			continue
-		}
-		pid, err1 := strconv.Atoi(f[0])
-		ppid, err2 := strconv.Atoi(f[1])
-		pgid, err3 := strconv.Atoi(f[2])
-		if err1 != nil || err2 != nil || err3 != nil {
-			continue
-		}
-		res = append(res, psEntry{pid: pid, ppid: ppid, pgid: pgid, stat: f[3],
-			id: procID{pid: pid, start: strings.Join(f[4:], " ")}})
-	}
-	return res
 }
 
 // orphanSweepBudget bounds one sweep (kill, wait for exit, reap).
@@ -71,8 +36,8 @@ func sweepOrphans(owner *Proc, all bool) {
 	takeAll := all
 	if owner != nil && !takeAll {
 		takeAll = true
-		for pid := range procRegistry.live {
-			if pid != owner.PID() {
+		for _, p := range procRegistry.live {
+			if p != owner {
 				takeAll = false
 				break
 			}
@@ -139,10 +104,13 @@ func (p *Proc) owns(e psEntry) bool {
 }
 
 // ownsGroup reports whether pgid is p's group or the group of a process p
-// tracked (a detached command that made itself a group leader).
+// tracked (a detached command that made itself a group leader). Once p is
+// reaped its number may lead a stranger's group.
 func (p *Proc) ownsGroup(pgid int) bool {
 	if pgid == p.PID() {
-		return true
+		p.reapMu.Lock()
+		defer p.reapMu.Unlock()
+		return !p.reaped
 	}
 	p.trackMu.Lock()
 	defer p.trackMu.Unlock()

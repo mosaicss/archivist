@@ -563,8 +563,10 @@ func TestFenceClaudeLaunchSettings(t *testing.T) {
 	if !slices.Contains(denyRead, any(work)) || !slices.Contains(allowRead, any(rec.Cwd)) {
 		t.Errorf("work deny %v, allowRead %v", denyRead, allowRead)
 	}
+	// The work folder is listed as written too when a link leads to it
+	// (macOS: t.TempDir() is under /var, a link to /private/var).
 	for _, p := range denyRead {
-		if p != work && (pathInside(rec.Cwd, p.(string)) || p == rec.Cwd) {
+		if resolvePath(p.(string)) != work && (pathInside(rec.Cwd, p.(string)) || p == rec.Cwd) {
 			t.Errorf("denyRead holds the session folder: %s", p)
 		}
 	}

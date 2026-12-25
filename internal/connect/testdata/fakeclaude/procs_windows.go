@@ -52,6 +52,9 @@ func cleanEnv() []string {
 	return out
 }
 
+// plainSleeper is a 300 s sleeper in this process's group.
+func plainSleeper() *exec.Cmd { return sleeper("300", 0) }
+
 // detachedSleeper is a 300 s sleeper in a new process group (the nearest
 // Windows analogue of setsid).
 func detachedSleeper() *exec.Cmd { return sleeper("300", windows.CREATE_NEW_PROCESS_GROUP) }

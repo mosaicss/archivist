@@ -558,6 +558,15 @@ func (r *runner) turn(text string) bool {
 		_ = c.Start()
 		_ = os.WriteFile(filepath.Join(base, "spawned.pid"), []byte(fmt.Sprint(c.Process.Pid)), 0o600)
 		r.say(0, "spawned")
+	case "spawnholder":
+		// A helper in its own process group that inherits this stdout and
+		// stderr.
+		startHolder(groupSleeper())
+		r.say(0, "holding")
+	case "exitholder":
+		// Exits mid turn while a helper still holds stdout and stderr.
+		startHolder(plainSleeper())
+		os.Exit(3)
 	case "exit":
 		emit(stream(map[string]any{"type": "content_block_start", "index": 0, "content_block": map[string]any{"type": "text", "text": ""}}))
 		emit(stream(map[string]any{"type": "content_block_delta", "index": 0, "delta": map[string]any{"type": "text_delta", "text": "about to exit"}}))
@@ -583,6 +592,14 @@ func (r *runner) turn(text string) bool {
 	emit(stream(map[string]any{"type": "message_stop"}))
 	r.result(false, "completed", "done")
 	return true
+}
+
+// startHolder starts c with this process's stdout and stderr and writes its
+// pid to holder.pid.
+func startHolder(c *exec.Cmd) {
+	c.Stdout, c.Stderr = os.Stdout, os.Stderr
+	_ = c.Start()
+	_ = os.WriteFile(filepath.Join(base, "holder.pid"), []byte(fmt.Sprint(c.Process.Pid)), 0o600)
 }
 
 func stream(event map[string]any) map[string]any {

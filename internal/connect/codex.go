@@ -62,7 +62,8 @@ var CodexEfforts = []string{"none", "minimal", "low", "medium", "high", "xhigh",
 var (
 	// codexHandshakeTimeout bounds initialize through archivist MCP ready.
 	codexHandshakeTimeout = 60 * time.Second
-	// codexSnapshotEvery is the descendant snapshot period while Codex runs.
+	// codexSnapshotEvery is the descendant snapshot period while Codex or
+	// Claude Code runs.
 	codexSnapshotEvery = 2 * time.Second
 )
 
