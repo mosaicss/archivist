@@ -112,6 +112,7 @@ func TestProcEndsWhenHelperHoldsOutput(t *testing.T) {
 // A helper in another process group that a snapshot saw goes with the
 // session (on Windows the job holds it anyway).
 func TestProcEndsSnapshottedHelperInOtherGroup(t *testing.T) {
+	withoutSubreaper(t) // only the snapshot may find the helper
 	goFile := filepath.Join(t.TempDir(), "go")
 	p, helper := startHolder(t, &syncBuffer{}, "-group", "-go", goFile)
 	lines := collect(p)
@@ -145,11 +146,43 @@ func TestProcSlowReaderGetsEveryLine(t *testing.T) {
 	waitDone(t, p, endBudget)
 }
 
+// A helper also holds the agent's stdin, and the session is blocked writing
+// to it, so it reads no lines: the exit frees the write, and then the
+// session ends.
+func TestProcExitFreesBlockedWrite(t *testing.T) {
+	const n = 200 // more than Lines buffers
+	goFile := filepath.Join(t.TempDir(), "go")
+	p, helper := startHolder(t, &syncBuffer{}, "-stdin", "-lines", strconv.Itoa(n), "-go", goFile)
+	helper()
+	wrote := make(chan error, 1)
+	go func() { wrote <- p.WriteJSON(strings.Repeat("x", 4<<20)) }()
+	select {
+	case err := <-wrote:
+		t.Fatalf("the write did not block: %v", err)
+	case <-time.After(300 * time.Millisecond):
+	}
+	if err := os.WriteFile(goFile, nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	exited := time.Now()
+	select {
+	case err := <-wrote:
+		if err == nil {
+			t.Fatal("a write nobody read succeeded")
+		}
+	case <-time.After(endBudget):
+		t.Fatalf("the write still blocks %s after the agent exited", endBudget)
+	}
+	checkLines(t, <-collect(p), n)
+	waitDone(t, p, endBudget-time.Since(exited))
+}
+
 // The fake Claude exits while a helper still holds its output: the session
 // reports its end within endBudget and the helper is gone, both for a
 // helper in Claude's group and for one in its own group that the periodic
 // snapshot saw (taken for every Claude session, Codex set up or not).
 func TestSessionEndsWhenHelperHoldsOutput(t *testing.T) {
+	withoutSubreaper(t) // only the snapshot may find the second helper
 	h := newHarness(t, nil)
 	h.start()
 	holder := filepath.Join(h.home, ".fakeclaude", "holder.pid")

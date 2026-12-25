@@ -3,7 +3,7 @@
 // stderr, writes the helper's pid to a file and exits. It also plays the
 // stranger a reused process number may name.
 //
-//	pipeholder agent -pid FILE [-lines N] [-width W] [-group] [-session] [-go FILE] [-exit CODE]
+//	pipeholder agent -pid FILE [-lines N] [-width W] [-group] [-session] [-stdin] [-go FILE] [-exit CODE]
 //	pipeholder stranger FILE   starts "pair FILE" detached and exits
 //	pipeholder pair FILE       starts a child, writes "<own pid> <child pid>", sleeps
 //	pipeholder sleep
@@ -50,12 +50,16 @@ func agent(args []string) {
 	width := fs.Int("width", 0, "padding of each line")
 	group := fs.Bool("group", false, "start the helper in its own process group")
 	session := fs.Bool("session", false, "start the helper in its own session")
+	stdin := fs.Bool("stdin", false, "let the helper inherit stdin too")
 	goFile := fs.String("go", "", "exit only once this file exists")
 	code := fs.Int("exit", 0, "exit code")
 	_ = fs.Parse(args)
 
 	c := self("sleep")
 	c.Stdout, c.Stderr = os.Stdout, os.Stderr
+	if *stdin {
+		c.Stdin = os.Stdin
+	}
 	if *group || *session {
 		detach(c, *session)
 	}

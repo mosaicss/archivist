@@ -204,6 +204,10 @@ func (p *Proc) superviseExit(drained <-chan struct{}, stdout, stderr io.Closer) 
 		p.reaped = true
 		p.reapMu.Unlock()
 	}
+	// A helper may hold stdin too: free a session blocked writing to it, or it
+	// never gets to read the last lines. Not CloseStdin, which waits for wmu
+	// behind that very write.
+	_ = p.stdin.Close()
 	p.awaitDrained(drained)
 	p.endHelpers()
 	if !p.awaitDrained(drained) {
