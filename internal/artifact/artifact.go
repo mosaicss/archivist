@@ -147,8 +147,11 @@ func Load(root, path string) (*File, error) {
 	return &File{Name: name, MediaType: mediaType, Data: data, Digest: hex.EncodeToString(sum[:])}, nil
 }
 
-// relativeTo returns path relative to the root (given as written and as
-// resolved), refusing anything that is not strictly beneath it.
+// stat is os.Stat; a var so a test can see which folders are looked at.
+var stat = os.Stat
+
+// relativeTo returns path relative to the root (as written, as resolved, or
+// through another link to it), refusing anything that is not strictly beneath it.
 func relativeTo(path, rootClean, rootResolved string) (string, error) {
 	outside := errors.New("the path is outside the session working directory")
 	if !filepath.IsAbs(path) {
@@ -163,6 +166,30 @@ func relativeTo(path, rootClean, rootResolved string) (string, error) {
 		rel, err := filepath.Rel(base, abs)
 		if err == nil && rel != "." && filepath.IsLocal(rel) {
 			return rel, nil
+		}
+	}
+	// Another spelling of the root (a home folder behind a link, macOS's /var
+	// for /private/var): the outermost folder of the path that is the root, so
+	// a link beneath the root stays in rel, where Load refuses it. Only on the
+	// root's own volume: on Windows, looking at \\host\share would contact a
+	// host the agent chose.
+	if !strings.EqualFold(filepath.VolumeName(abs), filepath.VolumeName(rootResolved)) {
+		return "", outside
+	}
+	if root, err := stat(rootResolved); err == nil {
+		found := ""
+		for dir := filepath.Dir(abs); ; dir = filepath.Dir(dir) {
+			if info, err := stat(dir); err == nil && os.SameFile(root, info) {
+				found = dir
+			}
+			if dir == filepath.Dir(dir) {
+				break
+			}
+		}
+		if found != "" {
+			if rel, err := filepath.Rel(found, abs); err == nil && filepath.IsLocal(rel) {
+				return rel, nil
+			}
 		}
 	}
 	return "", outside
