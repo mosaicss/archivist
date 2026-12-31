@@ -197,7 +197,7 @@ func TestV2DriftAndCrossVersionBundles(t *testing.T) {
 		t.Fatal(err)
 	}
 	digest, err := VerifyBundleVersion(cloneBundle(t, v2), Version2)
-	if err != nil || digest != "b5a466a3f2871d7938cdf08daa221590be4b7eaa3d7d81a534975dcd0960ee6e" {
+	if err != nil || digest != "c2cc2b6123c821af441c5804dc53cb55c9e21a13f4555dfcd045d17c9c63e353" {
 		t.Fatalf("v2 digest %s, %v", digest, err)
 	}
 	// Each bundle loads only as its own version.
@@ -240,7 +240,7 @@ func TestV3DriftAndCrossVersionBundles(t *testing.T) {
 		t.Fatal(err)
 	}
 	digest, err := VerifyBundleVersion(cloneBundle(t, v3), Version3)
-	if err != nil || digest != "c3b48db0e6bed13e3d06a82b093f99ba1fea23ea2bb2d93717ebd5e7f2a05873" {
+	if err != nil || digest != "af3e7785fcc8fa17b01d94cb87e8fdb7a67847a8747a0b1ceb454c9d4a5673f7" {
 		t.Fatalf("v3 digest %s, %v", digest, err)
 	}
 	// Each bundle loads only as its own version.

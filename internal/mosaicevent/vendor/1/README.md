@@ -70,7 +70,7 @@ From contract/: `npm ci --ignore-scripts`, `npm run typecheck`, `npm test`, then
 validation. `npx tsx stamp.ts` intentionally refreshes the sorted byte manifest after reviewed edits;
 CI never regenerates expected outputs or stamps. The manifest covers schemas, fixtures, provenance,
 this documentation, validator, tests, dependency lock and project `.npmrc`. Its own bytes have a
-separate SHA-256. The `.npmrc` enforces a three-day release age during new npm resolution, with no
+separate SHA-256. The `.npmrc` enforces a five-day release age during new npm resolution, with no
 exemptions or absolute cutoff. Frozen `npm ci` installs the reviewed lock; it does not audit the
 release age of already locked versions.
 
