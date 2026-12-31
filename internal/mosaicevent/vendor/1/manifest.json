@@ -3,7 +3,7 @@
   "files": [
     {
       "path": "README.md",
-      "sha256": "afa193a024c9610a235d575b004497cbca9f148382379cc7ba9e47e1994f41cd"
+      "sha256": "d784e01a4e9b642736cb377e525d0df4f0b28e938f9cabcccb0c428137e6f5f2"
     },
     {
       "path": "cases.json",
@@ -15,7 +15,7 @@
     },
     {
       "path": "contract/.npmrc",
-      "sha256": "302a3ab98854ffb8d14cc3c3e7490222ed4828036b9401359482a899d0e32e94"
+      "sha256": "0341b96904bc168251d8943edc9c47835eaa83d85c30da180f144c8aeb295a48"
     },
     {
       "path": "contract/check.ts",
@@ -23,7 +23,7 @@
     },
     {
       "path": "contract/contract.test.ts",
-      "sha256": "ec3d422af9dabd9a961cd68f9c65af153488eb274145e4e6ea75dfb6e16fcd44"
+      "sha256": "99bbcf85993c37418ccbd610ef443b5eb787826bfa3ba1634089b23d012f04e3"
     },
     {
       "path": "contract/normalize.ts",

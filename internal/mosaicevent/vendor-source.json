@@ -1,10 +1,10 @@
 {
   "schemaVersion": "mosaic-event/1",
   "repository": "https://forge.hive.mosaic-finance.com/tunc/mosaic.git",
-  "sourceCommit": "6a4e6e8f3bb1985f015be6160421eec22ee5262b",
-  "bundleDigest": "b1ee7e3b8ca01fe27c16943d0937a0dbe1c620b745f39f60851278d38a396386",
+  "sourceCommit": "77e717c8a1b274d04eb28889e7821c87549ec069",
+  "bundleDigest": "475d67bd967b659177673768e4e62b3c0a2aafebbdb9794ae95412c5f3894ccc",
   "bundlePath": "reference/schemas/mosaic-event/1",
   "vendoredPath": "internal/mosaicevent/vendor/1",
-  "capturedAt": "2026-11-10",
+  "capturedAt": "2026-12-31",
   "sdkModule": "github.com/grafana/ai-sdk@v0.1.0-alpha.1"
 }

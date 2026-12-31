@@ -150,7 +150,7 @@ func TestDriftRejectsChangedMissingExtraAndVersion(t *testing.T) {
 		t.Fatal(err)
 	}
 	config, err := fs.ReadFile(original, "contract/.npmrc")
-	if err != nil || string(config) != "min-release-age=3\n" {
+	if err != nil || string(config) != "min-release-age=5\n" {
 		t.Fatalf("native embedded cooldown config: %q, %v", config, err)
 	}
 	clone := func() fstest.MapFS {

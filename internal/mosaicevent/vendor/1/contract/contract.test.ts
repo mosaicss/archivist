@@ -180,7 +180,7 @@ test("manifest detects byte, missing, extra and version drift", () => {
     verifyBundle(work);
     const schema = join(work, "chunk.json"), bytes = readFileSync(schema);
     const npmrc = join(work, "contract/.npmrc"), config = readFileSync(npmrc);
-    assert.equal(config.toString(), "min-release-age=3\n");
+    assert.equal(config.toString(), "min-release-age=5\n");
     writeFileSync(npmrc, "min-release-age=0\n");
     assert.throws(() => verifyBundle(work), /drift/);
     rmSync(npmrc);
